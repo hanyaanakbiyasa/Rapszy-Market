@@ -1,10 +1,10 @@
 // Ganti dengan config project Firebase kamu:
 // Firebase Console > Project settings > Your apps > Web app > SDK setup and configuration
 export const firebaseConfig = {
-  apiKey: "ISI_API_KEY",
-  authDomain: "ISI_PROJECT_ID.firebaseapp.com",
-  projectId: "ISI_PROJECT_ID",
-  storageBucket: "ISI_PROJECT_ID.appspot.com",
-  messagingSenderId: "ISI_SENDER_ID",
-  appId: "ISI_APP_ID"
+  apiKey: "AIzaSyDnGLjRbUZpuv_3Npd-lbP6MMCFhPSvnhI",
+  authDomain: "rapszymarket.firebaseapp.com",
+  projectId: "rapszymarket",
+  storageBucket: "rapszymarket.firebasestorage.app",
+  messagingSenderId: "698438453449",
+  appId: "1:698438453449:web:b09524393f09743c5a6518"
 };
