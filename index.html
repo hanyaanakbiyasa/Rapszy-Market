@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<base href="/">
+<meta name="theme-color" content="#1D4ED8" />
+<title>RapszyMarket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --navy:#0B1F4D; --blue:#2563EB; --blue-d:#1D4ED8; --sky:#60A5FA; --ice:#EFF6FF; --line:#DCE7F8;
+  --ink:#0F172A; --mute:#64748B; --bg:#F6F9FE; --white:#fff; --ok:#16A34A; --err:#DC2626;
+  --r:18px; --sh:0 1px 2px rgba(15,40,100,.06),0 8px 24px -10px rgba(15,40,100,.18);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}
+.hidden{display:none!important}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- buttons ---------- */
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .1s,box-shadow .15s;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn-pri{background:var(--blue);color:#fff;box-shadow:0 6px 16px -6px rgba(37,99,235,.7)}
+.btn-pri:hover{background:var(--blue-d)}
+.btn-soft{background:var(--ice);color:var(--blue-d)}
+.btn-soft:hover{background:#DBEAFE}
+.btn-line{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn-danger{background:#FEF2F2;color:var(--err)}
+.btn-block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- banner ---------- */
+.banner{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,var(--blue-d),var(--navy));box-shadow:var(--sh);margin-bottom:16px}
+.banner video{width:100%;height:100%;object-fit:cover;display:block}
+.banner-fb{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:clamp(1.3rem,5vw,2.4rem);letter-spacing:-.02em}
+.mute{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:12px;border:0;background:rgba(11,31,77,.55);color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.mute svg{width:19px;height:19px}
+
+/* preview */
+.pv-title{font-size:.8rem;font-weight:700;color:#334155;margin:2px 0 -4px}
+.pv{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pv::-webkit-scrollbar{display:none}
+.pv figure{margin:0;flex:0 0 calc(50% - 5px);scroll-snap-align:start;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:var(--ice);border:1px solid var(--line);position:relative;display:grid;place-items:center;color:var(--mute);font-size:.74rem;text-align:center;padding:10px}
+.pv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+
+/* chat */
+.gc-btn{width:100%;display:flex;align-items:center;gap:12px;margin-top:14px;padding:14px 16px;border:1px solid var(--line);background:#fff;border-radius:var(--r);box-shadow:var(--sh);text-align:left}
+.gc-ic{width:44px;height:44px;border-radius:14px;background:var(--ice);color:var(--blue);display:grid;place-items:center;flex:none}
+.gc-btn b{display:block;font-size:.95rem}.gc-btn small{color:var(--mute);font-weight:500;font-size:.8rem}
+.gc-btn>svg:last-child{margin-left:auto;color:var(--mute)}
+.chat-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.chat-top h3{margin:0;font-size:1.1rem;word-break:break-all}.chat-top span{color:var(--mute);font-size:.8rem}
+.back{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;flex:none}
+.chat-list{height:min(58vh,520px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;align-self:flex-start;background:var(--ice);border-radius:16px 16px 16px 4px;padding:8px 12px}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-radius:16px 16px 4px 16px}
+.msg small{display:block;font-weight:700;font-size:.72rem;color:var(--blue-d);margin-bottom:2px}
+.msg p{margin:0;font-size:.9rem;word-break:break-word;white-space:pre-wrap}
+.msg time{display:block;font-size:.66rem;opacity:.65;text-align:right;margin-top:2px}
+.own{font-style:normal;background:var(--navy);color:#fff;border-radius:6px;padding:1px 6px;font-size:.62rem;margin-left:4px}
+.chat-form{display:flex;gap:8px;margin-top:10px}
+.chat-form input{flex:1;min-width:0;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;outline:none}
+.chat-form input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.chat-form .btn{width:48px;padding:0}
+.inbox-row{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.inbox-row b{display:block;font-size:.9rem}.inbox-row span{color:var(--mute);font-size:.8rem}
+.avatar.sm{width:42px;height:42px;border-radius:14px;background:var(--ice);color:var(--blue-d);font-size:1.1rem;flex:none}
+.pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+
+/* ---------- auth ---------- */
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:
+  radial-gradient(900px 420px at 50% -10%,#BFDBFE 0,transparent 70%),var(--bg)}
+.auth-card{width:100%;max-width:400px;background:#fff;border-radius:24px;padding:28px 24px;box-shadow:var(--sh);border:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.02em;color:var(--navy)}
+.brand i{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--sky),var(--blue-d));display:grid;place-items:center;color:#fff;font-style:normal;font-size:1.05rem}
+.auth-card h1{font-size:1.5rem;letter-spacing:-.02em;margin:22px 0 4px;line-height:1.2}
+.auth-card p.sub{margin:0 0 20px;color:var(--mute);font-size:.9rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--ice);border-radius:12px;padding:4px;margin-bottom:18px}
+.seg button{border:0;background:transparent;padding:9px;border-radius:9px;font-weight:700;color:var(--mute);font-size:.88rem}
+.seg button.on{background:#fff;color:var(--blue-d);box-shadow:0 2px 8px rgba(15,40,100,.1)}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:.8rem;font-weight:700;margin-bottom:6px;color:#334155}
+.field input{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;outline:none;transition:border .15s,box-shadow .15s}
+.field input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.err{min-height:20px;color:var(--err);font-size:.8rem;font-weight:600;margin:-4px 0 10px}
+
+/* ---------- app shell ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1100px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cart-btn{position:relative;width:44px;height:44px;border-radius:13px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--navy)}
+.cart-btn b{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--blue);color:#fff;font-size:.68rem;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+main{max-width:1100px;margin:0 auto;padding:18px 18px calc(110px + var(--safe-b))}
+.page{display:none}.page.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* hero */
+.hero{background:linear-gradient(120deg,var(--blue-d),#1E40AF 60%,var(--navy));color:#fff;border-radius:24px;padding:26px 24px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-80px;width:240px;height:240px;border-radius:50%;border:38px solid rgba(255,255,255,.07)}
+.hero h2{margin:0 0 6px;font-size:clamp(1.3rem,4vw,1.8rem);letter-spacing:-.02em;line-height:1.2}
+.hero p{margin:0;color:#CFE0FF;font-size:.9rem;max-width:42ch}
+.perks{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.perk{background:rgba(255,255,255,.14);border-radius:12px;padding:9px 13px;font-size:.8rem;font-weight:700;display:flex;gap:7px;align-items:center}
+.perk svg{width:17px;height:17px}
+
+/* toolbar */
+.tools{display:flex;flex-direction:column;gap:12px;margin:22px 0 16px}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);width:19px;height:19px}
+.search input{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px 12px 44px;outline:none}
+.search input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 15px;font-weight:700;font-size:.8rem;color:#475569;white-space:nowrap}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;margin:6px 0 14px}
+.sec-title h3{margin:0;font-size:1.15rem;letter-spacing:-.01em}
+.sec-title span{color:var(--mute);font-size:.82rem;font-weight:600}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{background:#fff;border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -12px rgba(15,40,100,.28)}
+.thumb{aspect-ratio:1/1;position:relative;background:var(--g);display:grid;place-items:center;overflow:hidden}
+.thumb b{font-size:3.4rem;color:rgba(255,255,255,.9);font-weight:800;letter-spacing:-.04em}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cat{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.92);color:var(--blue-d);font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:999px}
+.sold{position:absolute;right:10px;top:10px;background:var(--navy);color:#fff;font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:999px}
+.cb{padding:14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cb h4{margin:0;font-size:.95rem;line-height:1.3;letter-spacing:-.01em}
+.price{font-weight:800;font-size:1.05rem;color:var(--blue-d)}
+.ca{display:flex;gap:8px;margin-top:auto}
+.ca .btn{flex:1;padding:10px 8px;font-size:.82rem}
+.ca .btn-icon{flex:none;width:42px;padding:0}
+.none{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 10px;font-size:.9rem}
+
+/* orders / account */
+.o-card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+.o-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+.o-id{font-weight:800;font-size:.95rem}
+.o-date{color:var(--mute);font-size:.78rem}
+.pill{font-size:.72rem;font-weight:700;padding:5px 11px;border-radius:999px;background:#FEF9C3;color:#854D0E;white-space:nowrap}
+.pill.done{background:#DCFCE7;color:#166534}
+.o-items{border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:10px 0;margin-bottom:10px;display:flex;flex-direction:column;gap:6px;font-size:.86rem}
+.o-items div,.o-total{display:flex;justify-content:space-between;gap:10px}
+.o-total{font-weight:800;margin-bottom:12px}
+.o-act{display:flex;gap:8px;flex-wrap:wrap}
+.o-act .btn{flex:1 1 140px;padding:10px;font-size:.82rem}
+.empty{text-align:center;padding:50px 20px;color:var(--mute)}
+.empty .ic{width:64px;height:64px;border-radius:20px;background:var(--ice);color:var(--blue);display:grid;place-items:center;margin:0 auto 14px}
+.empty .ic svg{width:30px;height:30px}
+.empty h4{margin:0 0 4px;color:var(--ink);font-size:1.02rem}
+.empty p{margin:0 0 16px;font-size:.88rem}
+.profile{background:linear-gradient(120deg,var(--blue-d),var(--navy));color:#fff;border-radius:24px;padding:24px;display:flex;gap:16px;align-items:center}
+.avatar{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:1.7rem;font-weight:800;text-transform:uppercase}
+.profile h2{margin:0;font-size:1.25rem;letter-spacing:-.01em;word-break:break-all}
+.profile p{margin:2px 0 0;color:#CFE0FF;font-size:.82rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center}
+.stat b{display:block;font-size:1.05rem;color:var(--blue-d)}
+.stat span{font-size:.74rem;color:var(--mute);font-weight:600}
+.menu{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.menu button,.menu a{width:100%;display:flex;align-items:center;gap:12px;padding:15px 16px;border:0;background:#fff;text-align:left;font-weight:600;font-size:.9rem;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
+.menu>*:last-child{border-bottom:0}
+.menu svg{color:var(--blue)}
+.menu .red,.menu .red svg{color:var(--err)}
+
+/* floating bottom nav */
+.nav{position:fixed;left:50%;bottom:calc(14px + var(--safe-b));transform:translateX(-50%);z-index:80;width:min(calc(100% - 28px),420px);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px -12px rgba(11,31,77,.35)}
+.nav button{border:0;background:transparent;border-radius:16px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font-size:.7rem;font-weight:700;transition:background .2s,color .2s}
+.nav button.on{background:var(--blue);color:#fff}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:200;background:rgba(11,31,77,.5);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.sheet.open{display:flex}
+.sheet-card{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:26px 26px 0 0;position:relative;animation:up .25s ease;padding-bottom:var(--safe-b)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media(min-width:700px){.sheet{align-items:center}.sheet-card{border-radius:26px}}
+.x{position:absolute;right:14px;top:14px;z-index:5;width:38px;height:38px;border-radius:12px;border:0;background:rgba(15,23,42,.08);display:grid;place-items:center}
+.x svg{width:18px;height:18px}
+.sh-head{padding:22px 22px 6px}
+.sh-head h3{margin:0;font-size:1.2rem;letter-spacing:-.01em}
+.sh-body{padding:14px 22px 22px;display:flex;flex-direction:column;gap:12px}
+.d-media{aspect-ratio:1/1;max-height:300px;width:100%;background:var(--g);position:relative;display:grid;place-items:center;overflow:hidden}
+.d-media b{font-size:5rem;color:rgba(255,255,255,.9)}
+.d-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.d-price{font-size:1.5rem;font-weight:800;color:var(--blue-d)}
+.d-desc{margin:0;color:#475569;font-size:.9rem;line-height:1.65}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spec{background:var(--ice);border-radius:12px;padding:10px 12px}
+.spec span{display:block;font-size:.72rem;color:var(--mute);font-weight:600}
+.spec b{font-size:.88rem}
+.d-act{display:flex;gap:10px}
+.d-act .btn{flex:1}
+.c-row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px}
+.c-th{width:52px;height:52px;border-radius:12px;background:var(--g);display:grid;place-items:center;color:#fff;font-weight:800}
+.c-info b{display:block;font-size:.86rem;line-height:1.25}
+.c-info span{font-size:.78rem;color:var(--mute)}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:800;line-height:1;padding:0}
+.qty span{min-width:18px;text-align:center;font-weight:800;font-size:.88rem}
+.total{display:flex;justify-content:space-between;align-items:center;background:var(--ice);border-radius:14px;padding:14px 16px;font-weight:700}
+.total b{font-size:1.2rem;color:var(--blue-d)}
+.qr-wrap{width:min(100%,280px);aspect-ratio:3/4;margin:0 auto;border:1.5px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;display:grid;place-items:center;box-shadow:var(--sh)}
+.qr-wrap img{width:100%;height:100%;object-fit:contain;padding:10px}
+.qr-fb{display:none;text-align:center;color:var(--mute);font-size:.8rem;padding:20px}
+.rows{display:flex;flex-direction:column;gap:7px;font-size:.86rem}
+.rows div{display:flex;justify-content:space-between;gap:10px}
+.warn{background:var(--ice);border:1px solid #BFDBFE;border-radius:14px;padding:12px 14px;font-size:.82rem;line-height:1.6}
+.warn b{color:var(--blue-d)}
+.warn a{color:var(--blue-d);font-weight:700}
+.ok{text-align:center;padding:10px 0 4px}
+.ok .ic{width:72px;height:72px;border-radius:50%;background:#DCFCE7;color:var(--ok);display:grid;place-items:center;margin:0 auto 12px}
+.ok .ic svg{width:34px;height:34px}
+.ok h3{margin:0 0 6px}
+.ok p{margin:0;color:var(--mute);font-size:.88rem}
+.contacts{display:flex;flex-direction:column;gap:8px}
+.contact{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px;border-radius:14px;background:var(--ice);text-decoration:none;color:var(--ink)}
+.contact span{font-size:.74rem;color:var(--mute);font-weight:600;display:block}
+.contact b{color:var(--blue-d)}
+
+.toast{position:fixed;left:50%;bottom:calc(100px + var(--safe-b));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:400;background:var(--navy);color:#fff;padding:11px 18px;border-radius:14px;font-size:.84rem;font-weight:600;transition:.25s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:var(--mute);font-size:.78rem;padding:10px 0 0}
+
+@media(max-width:560px){
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .cb{padding:11px}.cb h4{font-size:.84rem}.price{font-size:.95rem}
+  .thumb b{font-size:2.6rem}
+  .ca .btn{font-size:.78rem}
+  .hero{padding:22px 18px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<section id="auth" class="hidden">
+  <div class="auth-card">
+    <div class="brand"><i>R</i>RapszyMarket</div>
+    <h1 id="authTitle">Masuk ke akunmu</h1>
+    <p class="sub" id="authSub">Login untuk mulai belanja dan melihat riwayat pesanan.</p>
+    <div class="seg">
+      <button type="button" id="tabLogin" class="on">Masuk</button>
+      <button type="button" id="tabReg">Daftar</button>
+    </div>
+    <form id="authForm" autocomplete="on" novalidate>
+      <label class="field"><span>Username</span><input id="fUser" name="username" autocomplete="username" maxlength="16" placeholder="contoh: rapszy_01"></label>
+      <label class="field"><span>Password</span><input id="fPass" name="password" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter"></label>
+      <div class="err" id="authErr" role="alert"></div>
+      <button class="btn btn-pri btn-block" id="authBtn" type="submit">Masuk</button>
+    </form>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand"><i>R</i>RapszyMarket</div>
+      <button class="cart-btn" id="cartBtn" aria-label="Buka keranjang">
+        <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>
+        <b id="cartCount">0</b>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section class="page on" id="pg-home">
+      <div class="banner">
+        <video id="bannerVideo" src="banner.mp4" autoplay muted loop playsinline preload="auto"></video>
+        <div class="banner-fb" id="bannerFb">RapszyMarket</div>
+        <button class="mute" id="muteBtn" aria-label="Suara video"></button>
+      </div>
+      <div class="hero">
+        <div>
+          <h2 id="greet">Halo!</h2>
+          <p>TRX all no reff ya cunk. Pilih produk, bayar via QRIS, lalu konfirmasi lewat Telegram.</p>
+        </div>
+        <div class="perks">
+          <div class="perk"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Aman</div>
+          <div class="perk"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Proses instan</div>
+          <div class="perk"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3M20 14v6h-3"/></svg>Bayar QRIS</div>
+        </div>
+      </div>
+
+      <button class="gc-btn" id="gcBtn" type="button">
+        <span class="gc-ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span>
+        <span><b>Global chat</b><small>Ngobrol bareng pembeli lain</small></span>
+        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+
+      <div class="tools">
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Cari produk" aria-label="Cari produk">
+        </label>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="sec-title"><h3>Semua produk</h3><span id="prodCount"></span></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- RIWAYAT -->
+    <section class="page" id="pg-orders">
+      <div class="sec-title"><h3>Riwayat pesanan</h3><span id="ordCount"></span></div>
+      <div id="ordList"></div>
+    </section>
+
+    <!-- AKUN -->
+    <section class="page" id="pg-account"><div id="accBody"></div></section>
+
+    <!-- GLOBAL CHAT -->
+    <section class="page" id="pg-globalchat">
+      <div class="chat-top"><button class="back" data-back="home" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div><h3>Global chat</h3><span>Semua pengguna yang login bisa melihat pesan di sini</span></div></div>
+      <div class="chat-list" id="gcList"></div>
+      <form class="chat-form" id="gcForm" autocomplete="off"><input id="gcInput" maxlength="300" placeholder="Tulis pesan" aria-label="Pesan"><button class="btn btn-pri" aria-label="Kirim"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6z"/></svg></button></form>
+    </section>
+
+    <!-- CHAT OWNER -->
+    <section class="page" id="pg-chat">
+      <div class="chat-top"><button class="back" id="spBack" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div><h3 id="spTitle">Chat dengan owner</h3><span id="spSub"></span></div></div>
+      <div id="spInbox" class="hidden"></div>
+      <div id="spThread">
+        <div class="chat-list" id="spList"></div>
+        <form class="chat-form" id="spForm" autocomplete="off"><input id="spInput" maxlength="500" placeholder="Tulis pesan" aria-label="Pesan"><button class="btn btn-pri" aria-label="Kirim"><svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6z"/></svg></button></form>
+      </div>
+    </section>
+
+    <footer>© 2026 RapszyMarket</footer>
+  </main>
+
+  <nav class="nav" aria-label="Navigasi utama">
+    <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6h-6v6H5a1 1 0 01-1-1z"/></svg>Home</button>
+    <button data-go="orders"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Riwayat</button>
+    <button data-go="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg>Akun</button>
+  </nav>
+</div>
+
+<!-- SHEET -->
+<div class="sheet" id="sheet">
+  <div class="sheet-card" role="dialog" aria-modal="true">
+    <button class="x" id="sheetX" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, doc, setDoc, query as fsq, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { firebaseConfig } from "/firebase-config.js";
+
+/* ============ DATA ============ */
+const TG = [
+  { name: "Almeer (Al)", handle: "almeerstore" },
+  { name: "Rapszy Store (Raps)", handle: "CoinDesk_Support8025" }
+];
+/* preview: true = tampilkan 2 preview aplikasi (9:16) di detail, false = sembunyikan.
+   previews = nama file gambar preview. */
+const products = [
+  { id:1, name:"Syam Full Up", price:40000, category:"Premium", img:"syam.png", preview:true, previews:["syam1.png","syam2.mp4"], stock:true, g:"linear-gradient(135deg,#3B82F6,#1E3A8A)",
+    desc:"Syam Full Up akses penuh dengan fitur lengkap dan update berkala. Support semua device, tanpa batasan. Garansi penuh dan proses instan setelah konfirmasi.",
+    details:[["Tipe","Full Up"],["Akses","Unlimited"],["Support","Semua device"],["Update","Berkala"]] },
+  { id:2, name:"VPS 16c2", price:10000, category:"VPS", img:"vps.png", preview:false, previews:["vps1.png","vps2.png"], stock:true, g:"linear-gradient(135deg,#38BDF8,#1D4ED8)",
+    desc:"VPS dengan spesifikasi RAM 16GB, 2 Core CPU, dan storage 50GB. Cocok untuk hosting, bot, panel, atau server game. Deploy instan setelah pembayaran dikonfirmasi.",
+    details:[["RAM","16 GB"],["CPU","2 Core"],["Storage","50 GB"],["Sistem","Linux / Windows"]] },
+  { id:3, name:"Title Cpanel Al X Rapszy Store", price:10000, category:"Cpanel", img:"cpanel.png", preview:false, previews:["cpanel1.png","cpanel2.png"], stock:true, g:"linear-gradient(135deg,#6366F1,#1E40AF)",
+    desc:"Title Cpanel bisa create panel sepuasnya.",
+    details:[["Tipe","Title Cpanel"],["Server","Al X Rapszy"],["Custom","Ya"],["Proses","Instan"]] },
+  { id:4, name:"PT Function X-Spider", price:12000, category:"Function", img:"ptfunc.png", preview:false, previews:["ptfunc1.png","ptfunc2.png"], stock:true, g:"linear-gradient(135deg,#0EA5E9,#0F3D91)",
+    desc:"PT Function yang kece cuyy, sering up func bug baru.",
+    details:[["Tipe","PT Function"],["Server","Al X Rapszy"],["Status","Ready"],["Proses","Instan"]] },
+  { id:5, name:"MTL-X Project Full Up", price:15000, category:"Project", img:"mtlx.png", preview:false, previews:["mtlx1.png","mtlx2.png"], stock:false, g:"linear-gradient(135deg,#60A5FA,#1E3A8A)",
+    desc:"MTL-X Project APK Bug X Rat.",
+    details:[["Tipe","Full Up"],["Project","MTL-X"],["Status","Habis"],["Restock","Tanya Telegram"]] },
+  { id:6, name:"Nokos Whatsapp", price:10000, category:"Number", img:"whatsapp.png", preview:false, previews:["whatsapp1.png","whatsapp2.png"], stock:true, g:"linear-gradient(135deg,#2DD4BF,#1D4ED8)",
+    desc:"Nokos WA cuy.",
+    details:[["Tipe","Nomor WhatsApp"],["Project","Nokos"],["Status","Ready"],["Proses","Instan"]] }
+];
+
+/* ============ UTIL ============ */
+const $ = (id) => document.getElementById(id);
+const rp = (n) => "Rp" + n.toLocaleString("id-ID");
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pid = (id) => products.find((p) => p.id === id);
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let toastT;
+function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2000); }
+const tgLink = (h) => "https://t.me/" + h;
+const fmtDate = (ts) => new Date(ts).toLocaleString("id-ID", { day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
+const I = {
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  cart: '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  receipt: '<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+  out: '<svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M16 8l4 4-4 4M20 12H9"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+  chat: '<svg viewBox="0 0 24 24"><path d="M21 4L3 11l6 2 2 6 3-4 5 3z"/></svg>'
+};
+
+/* ============ SHEET ============ */
+const sheet = $("sheet");
+function openSheet(html) { $("sheetBody").innerHTML = html; sheet.classList.add("open"); document.body.style.overflow = "hidden"; sheet.querySelector(".sheet-card").scrollTop = 0; }
+function closeSheet() { sheet.classList.remove("open"); document.body.style.overflow = ""; }
+sheet.addEventListener("click", (e) => { if (e.target === sheet) closeSheet(); });
+$("sheetX").onclick = closeSheet;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+/* ============ FIREBASE + AUTH ============ */
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const MAIL = "@rapszymarket.app", OWNER = "rapszymarket";
+let user = null, uid = null, mode = "login", authReady = false, next = null;
+const isOwner = () => user === OWNER;
+
+function setMode(m) {
+  mode = m;
+  $("tabLogin").classList.toggle("on", m === "login");
+  $("tabReg").classList.toggle("on", m === "register");
+  $("authTitle").textContent = m === "login" ? "Masuk ke akunmu" : "Buat akun baru";
+  $("authSub").textContent = m === "login" ? "Login untuk mulai belanja dan melihat riwayat pesanan." : "Daftar dengan username dan password, gratis.";
+  $("authBtn").textContent = m === "login" ? "Masuk" : "Daftar sekarang";
+  $("fPass").autocomplete = m === "login" ? "current-password" : "new-password";
+  $("authErr").textContent = "";
+}
+$("tabLogin").onclick = () => setMode("login");
+$("tabReg").onclick = () => setMode("register");
+const authMsg = (c) => ({
+  "auth/email-already-in-use": "Username sudah dipakai, coba yang lain.",
+  "auth/invalid-credential": "Username atau password salah.",
+  "auth/user-not-found": "Username atau password salah.",
+  "auth/wrong-password": "Username atau password salah.",
+  "auth/too-many-requests": "Terlalu banyak percobaan, coba lagi nanti.",
+  "auth/network-request-failed": "Koneksi bermasalah, coba lagi."
+}[c] || "Terjadi kesalahan, coba lagi.");
+
+$("authForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const u = $("fUser").value.trim().toLowerCase(), p = $("fPass").value, err = $("authErr"), btn = $("authBtn");
+  if (!/^[a-z0-9_]{3,16}$/.test(u)) { err.textContent = "Username 3-16 karakter: huruf, angka, atau underscore."; return; }
+  if (p.length < 6) { err.textContent = "Password minimal 6 karakter."; return; }
+  if (mode === "register" && u === OWNER) { err.textContent = "Username ini dicadangkan, pakai yang lain."; return; }
+  btn.disabled = true; err.textContent = "";
+  try {
+    if (mode === "register") await createUserWithEmailAndPassword(auth, u + MAIL, p);
+    else await signInWithEmailAndPassword(auth, u + MAIL, p);
+    $("authForm").reset();
+  } catch (ex) { err.textContent = authMsg(ex.code); }
+  btn.disabled = false;
+});
+function logout() { closeSheet(); signOut(auth); }
+
+onAuthStateChanged(auth, (u) => {
+  authReady = true;
+  if (u) {
+    user = u.email.split("@")[0]; uid = u.uid;
+    cart = ls.get("rm_cart_" + user, []);
+    $("greet").textContent = "Halo, " + user + "!";
+    renderGrid(); renderCart();
+  } else { user = null; uid = null; cart = []; stopChats(); }
+  go(pageFromPath(), false);
+});
+
+/* ============ ROUTING ============ */
+const ROUTES = { home:"/home", orders:"/riwayat", account:"/akun", globalchat:"/globalchat", chat:"/chat", login:"/login" };
+const TITLES = { home:"Home", orders:"Riwayat pesanan", account:"Akun", globalchat:"Global chat", chat:"Chat owner", login:"Masuk" };
+function pageFromPath() {
+  const p = location.pathname.replace(/\/+$/, "") || "/home";
+  if (p === "/register") return "register";
+  return Object.keys(ROUTES).find((k) => ROUTES[k] === p) || "home";
+}
+function go(p, push = true) {
+  if (!authReady) return;
+  if (p === "register") { setMode("register"); p = "login"; }
+  if (!user) { if (p !== "login") next = p; p = "login"; }
+  else if (p === "login") { p = next || "home"; next = null; }
+  const onReg = p === "login" && location.pathname === "/register";
+  if (location.pathname !== ROUTES[p] && !onReg) history[push ? "pushState" : "replaceState"](null, "", ROUTES[p]);
+  document.title = TITLES[p] + " · RapszyMarket";
+  closeSheet(); stopChats();
+  const isLogin = p === "login";
+  $("auth").classList.toggle("hidden", !isLogin);
+  $("app").classList.toggle("hidden", isLogin);
+  if (isLogin) return;
+  document.querySelectorAll(".page").forEach((x) => x.classList.toggle("on", x.id === "pg-" + p));
+  document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("on", b.dataset.go === p));
+  if (p === "orders") renderOrders();
+  if (p === "account") renderAccount();
+  if (p === "globalchat") startGlobal();
+  if (p === "chat") startSupport();
+  window.scrollTo({ top: 0 });
+}
+window.addEventListener("popstate", () => go(pageFromPath(), false));
+document.querySelectorAll(".nav button").forEach((b) => (b.onclick = () => go(b.dataset.go)));
+document.querySelectorAll("[data-back]").forEach((b) => (b.onclick = () => go(b.dataset.back)));
+$("gcBtn").onclick = () => go("globalchat");
+
+/* ============ CHAT (Firestore) ============ */
+let unsub = [], curThread = null, curName = "";
+function stopChats() { unsub.forEach((f) => f()); unsub = []; }
+const toMs = (m) => ({ ...m, ts: m.ts?.toMillis?.() ?? Date.now() });
+function bubble(m, mine, named) {
+  const t = new Date(m.ts).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  const n = named && !mine ? `<small>${esc(m.username)}${m.username === OWNER ? '<i class="own">Owner</i>' : ""}</small>` : "";
+  return `<div class="msg${mine ? " me" : ""}">${n}<p>${esc(m.text)}</p><time>${t}</time></div>`;
+}
+function paint(el, html) {
+  const near = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  el.innerHTML = html || '<div class="none">Belum ada pesan. Mulai percakapan!</div>';
+  if (near || !el._init) { el.scrollTop = el.scrollHeight; el._init = 1; }
+}
+const chatErr = (el) => () => { el.innerHTML = '<div class="none">Gagal memuat chat. Cek koneksi dan aturan Firestore.</div>'; };
+
+/* global */
+function startGlobal() {
+  const el = $("gcList"); el._init = 0;
+  unsub.push(onSnapshot(fsq(collection(db, "globalChat"), orderBy("ts", "desc"), limit(80)), (s) => {
+    const arr = s.docs.map((d) => toMs(d.data({ serverTimestamps: "estimate" }))).reverse();
+    paint(el, arr.map((m) => bubble(m, m.uid === uid, true)).join(""));
+  }, chatErr(el)));
+}
+$("gcForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const t = $("gcInput").value.trim(); if (!t) return;
+  $("gcInput").value = "";
+  try { await addDoc(collection(db, "globalChat"), { uid, username: user, text: t.slice(0, 300), ts: serverTimestamp() }); }
+  catch { toast("Pesan gagal dikirim"); }
+};
+
+/* customer service / owner */
+function startSupport() {
+  if (isOwner()) return startInbox();
+  $("spTitle").textContent = "Chat dengan owner";
+  $("spSub").textContent = "Tanya produk atau status pesananmu";
+  showThread(uid);
+}
+function showThread(t) {
+  curThread = t;
+  $("spInbox").classList.add("hidden"); $("spThread").classList.remove("hidden");
+  const el = $("spList"); el._init = 0;
+  unsub.push(onSnapshot(fsq(collection(db, "support", t, "messages"), orderBy("ts", "asc"), limit(200)), (s) => {
+    paint(el, s.docs.map((d) => { const m = toMs(d.data({ serverTimestamps: "estimate" })); return bubble(m, isOwner() ? m.from === "owner" : m.from === "user", false); }).join(""));
+  }, chatErr(el)));
+}
+function startInbox() {
+  curThread = null;
+  $("spTitle").textContent = "Inbox customer";
+  $("spSub").textContent = "Pilih percakapan untuk membalas";
+  $("spThread").classList.add("hidden"); $("spInbox").classList.remove("hidden");
+  const el = $("spInbox");
+  unsub.push(onSnapshot(fsq(collection(db, "support"), orderBy("lastTs", "desc"), limit(50)), (s) => {
+    el.innerHTML = s.docs.length ? s.docs.map((d) => { const x = d.data({ serverTimestamps: "estimate" }); return `<button class="inbox-row" data-t="${esc(d.id)}" data-n="${esc(x.username || "customer")}"><div class="avatar sm">${esc((x.username || "?")[0])}</div><div><b>${esc(x.username || "customer")}</b><span>${esc(x.lastText || "")}</span></div></button>`; }).join("") : '<div class="none">Belum ada pesan dari customer.</div>';
+  }, chatErr(el)));
+}
+$("spInbox").onclick = (e) => {
+  const b = e.target.closest(".inbox-row"); if (!b) return;
+  stopChats(); curName = b.dataset.n;
+  $("spTitle").textContent = curName; $("spSub").textContent = "Percakapan customer";
+  showThread(b.dataset.t);
+};
+$("spBack").onclick = () => { if (isOwner() && curThread) { stopChats(); startInbox(); } else go("account"); };
+$("spForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const t = $("spInput").value.trim(); if (!t || !curThread) return;
+  $("spInput").value = "";
+  const own = isOwner();
+  try {
+    await addDoc(collection(db, "support", curThread, "messages"), { from: own ? "owner" : "user", username: user, text: t.slice(0, 500), ts: serverTimestamp() });
+    await setDoc(doc(db, "support", curThread), { username: own ? curName : user, lastText: t.slice(0, 80), lastTs: serverTimestamp() }, { merge: true });
+  } catch { toast("Pesan gagal dikirim"); }
+};
+
+/* ============ BANNER ============ */
+const bv = $("bannerVideo"), mb = $("muteBtn");
+const icoMuted = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/></svg>';
+const icoSound = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+mb.innerHTML = icoMuted;
+mb.onclick = () => { bv.muted = !bv.muted; mb.innerHTML = bv.muted ? icoMuted : icoSound; if (!bv.muted) bv.play().catch(() => {}); };
+bv.onerror = () => { bv.style.display = "none"; mb.style.display = "none"; $("bannerFb").style.display = "flex"; };
+bv.play?.().catch(() => {});
+
+/* ============ HOME ============ */
+let cat = "Semua", query = "";
+const cats = ["Semua", ...new Set(products.map((p) => p.category))];
+$("chips").innerHTML = cats.map((c) => `<button class="chip${c === "Semua" ? " on" : ""}" data-c="${c}">${c}</button>`).join("");
+$("chips").onclick = (e) => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  cat = b.dataset.c;
+  document.querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === b));
+  renderGrid();
+};
+$("q").oninput = (e) => { query = e.target.value.trim().toLowerCase(); renderGrid(); };
+
+function renderGrid() {
+  const list = products.filter((p) => (cat === "Semua" || p.category === cat) && p.name.toLowerCase().includes(query));
+  $("prodCount").textContent = list.length + " produk";
+  $("grid").innerHTML = list.length ? list.map((p) => `
+    <article class="card" data-id="${p.id}">
+      <div class="thumb" style="--g:${p.g}">
+        <b>${esc(p.name[0])}</b>
+        <img src="${p.img}" alt="${esc(p.name)}" loading="lazy" onerror="this.remove()">
+        <span class="cat">${p.category}</span>
+        ${p.stock ? "" : '<span class="sold">Habis</span>'}
+      </div>
+      <div class="cb">
+        <h4>${esc(p.name)}</h4>
+        <div class="price">${rp(p.price)}</div>
+        <div class="ca">
+          <button class="btn btn-soft btn-icon" data-act="add" aria-label="Tambah ke keranjang" ${p.stock ? "" : "disabled"}>${I.cart}</button>
+          <button class="btn btn-pri" data-act="buy" ${p.stock ? "" : "disabled"}>${p.stock ? "Beli" : "Habis"}</button>
+        </div>
+      </div>
+    </article>`).join("") : '<div class="none">Produk tidak ditemukan. Coba kata kunci lain.</div>';
+}
+$("grid").addEventListener("click", (e) => {
+  const c = e.target.closest(".card"); if (!c) return;
+  const id = Number(c.dataset.id), act = e.target.closest("[data-act]")?.dataset.act;
+  if (act === "add") addToCart(id);
+  else if (act === "buy") openQRIS([{ id, qty: 1 }]);
+  else openDetail(id);
+});
+
+function openDetail(id) {
+  const p = pid(id);
+  openSheet(`
+    <div class="d-media" style="--g:${p.g}"><b>${esc(p.name[0])}</b><img src="${p.img}" alt="${esc(p.name)}" onerror="this.remove()"></div>
+    <div class="sh-body">
+      <div><span class="pill done" style="background:var(--ice);color:var(--blue-d)">${p.category}</span> ${p.stock ? "" : '<span class="pill">Stok habis</span>'}</div>
+      <h3 style="margin:0;font-size:1.3rem;letter-spacing:-.01em">${esc(p.name)}</h3>
+      <div class="d-price">${rp(p.price)}</div>
+      <p class="d-desc">${esc(p.desc)}</p>
+      ${p.preview ? `<div class="pv-title">Preview aplikasi</div><div class="pv">${p.previews.map((f, n) => `<figure><span>Preview ${n + 1}<br>belum tersedia</span>${/\.(mp4|webm)$/i.test(f) ? `<video src="${f}" controls muted loop playsinline preload="metadata" onerror="this.remove()"></video>` : `<img src="${f}" alt="Preview ${n + 1} ${esc(p.name)}" loading="lazy" onerror="this.remove()">`}</figure>`).join("")}</div>` : ""}
+      <div class="specs">${p.details.map(([k, v]) => `<div class="spec"><span>${k}</span><b>${v}</b></div>`).join("")}</div>
+      <div class="d-act">
+        <button class="btn btn-soft" id="dAdd" ${p.stock ? "" : "disabled"}>Tambah keranjang</button>
+        <button class="btn btn-pri" id="dBuy" ${p.stock ? "" : "disabled"}>${p.stock ? "Beli sekarang" : "Stok habis"}</button>
+      </div>
+    </div>`);
+  $("dAdd").onclick = () => { addToCart(p.id); closeSheet(); };
+  $("dBuy").onclick = () => openQRIS([{ id: p.id, qty: 1 }]);
+}
+
+/* ============ CART ============ */
+let cart = [];
+const saveCart = () => user && ls.set("rm_cart_" + user, cart);
+const cartQty = () => cart.reduce((s, i) => s + i.qty, 0);
+const sumOf = (items) => items.reduce((s, i) => s + pid(i.id).price * i.qty, 0);
+function addToCart(id) {
+  const it = cart.find((i) => i.id === id);
+  it ? it.qty++ : cart.push({ id, qty: 1 });
+  saveCart(); renderCart(); toast("Ditambahkan ke keranjang");
+}
+function renderCart() { $("cartCount").textContent = cartQty(); }
+$("cartBtn").onclick = openCart;
+function openCart() {
+  if (!cart.length) {
+    openSheet(`<div class="sh-head"><h3>Keranjang</h3></div><div class="sh-body"><div class="empty"><div class="ic">${I.cart}</div><h4>Keranjangmu kosong</h4><p>Tambahkan produk dulu untuk lanjut bayar.</p><button class="btn btn-pri" id="shopNow">Lihat produk</button></div></div>`);
+    $("shopNow").onclick = () => { closeSheet(); go("home"); };
+    return;
+  }
+  openSheet(`<div class="sh-head"><h3>Keranjang</h3></div><div class="sh-body">
+    ${cart.map((i) => { const p = pid(i.id); return `
+      <div class="c-row">
+        <div class="c-th" style="--g:${p.g}">${esc(p.name[0])}</div>
+        <div class="c-info"><b>${esc(p.name)}</b><span>${rp(p.price * i.qty)}</span></div>
+        <div class="qty"><button data-dec="${p.id}" aria-label="Kurangi">−</button><span>${i.qty}</span><button data-inc="${p.id}" aria-label="Tambah">+</button></div>
+      </div>`; }).join("")}
+    <div class="total"><span>Total</span><b>${rp(sumOf(cart))}</b></div>
+    <button class="btn btn-pri btn-block" id="checkout">Bayar dengan QRIS</button>
+  </div>`);
+  $("checkout").onclick = () => openQRIS(cart.map((i) => ({ ...i })), true);
+}
+$("sheetBody").addEventListener("click", (e) => {
+  const inc = e.target.dataset.inc, dec = e.target.dataset.dec;
+  if (!inc && !dec) return;
+  const id = Number(inc || dec), it = cart.find((i) => i.id === id); if (!it) return;
+  it.qty += inc ? 1 : -1;
+  if (it.qty <= 0) cart = cart.filter((i) => i.id !== id);
+  saveCart(); renderCart(); openCart();
+});
+
+/* ============ QRIS + ORDER ============ */
+function contactsHTML() {
+  return TG.map((t) => `<a class="contact" href="${tgLink(t.handle)}" target="_blank" rel="noopener"><div><span>${t.name}</span><b>@${t.handle}</b></div>${I.chat}</a>`).join("");
+}
+function openQRIS(items, fromCart) {
+  const total = sumOf(items);
+  openSheet(`<div class="sh-head"><h3>Bayar dengan QRIS</h3></div><div class="sh-body">
+    <div class="qr-wrap">
+      <img src="qris.png" alt="QRIS RapszyMarket" id="qrImg">
+      <div class="qr-fb" id="qrFb">File qris.png tidak ditemukan.<br>Letakkan di folder yang sama dengan halaman ini.</div>
+    </div>
+    <div class="rows">${items.map((i) => `<div><span>${esc(pid(i.id).name)} × ${i.qty}</span><b>${rp(pid(i.id).price * i.qty)}</b></div>`).join("")}</div>
+    <div class="total"><span>Total bayar</span><b>${rp(total)}</b></div>
+    <div class="warn"><b>Wajib chat Telegram.</b> Setelah scan dan bayar, kirim bukti pembayaran ke ${TG.map((t) => `<a href="${tgLink(t.handle)}" target="_blank" rel="noopener">@${t.handle}</a>`).join(" atau ")}.</div>
+    <button class="btn btn-pri btn-block" id="paid">Saya sudah bayar</button>
+  </div>`);
+  $("qrImg").onerror = function () { this.style.display = "none"; $("qrFb").style.display = "block"; };
+  $("paid").onclick = () => {
+    const id = "RM" + Date.now().toString(36).toUpperCase().slice(-6);
+    const orders = ls.get("rm_orders_" + user, []);
+    orders.unshift({ id, ts: Date.now(), total, status: "Menunggu konfirmasi", items: items.map((i) => ({ name: pid(i.id).name, price: pid(i.id).price, qty: i.qty })) });
+    ls.set("rm_orders_" + user, orders);
+    if (fromCart) { cart = []; saveCart(); renderCart(); }
+    $("sheetBody").innerHTML = `<div class="sh-body" style="padding-top:28px"><div class="ok"><div class="ic">${I.check}</div><h3>Pesanan tercatat</h3><p>Nomor pesanan <b>${id}</b>. Kirim bukti bayar ke Telegram agar pesananmu diproses.</p></div>
+      <div class="contacts">${contactsHTML()}</div>
+      <button class="btn btn-pri btn-block" id="toOrders">Lihat riwayat pesanan</button></div>`;
+    $("toOrders").onclick = () => { closeSheet(); go("orders"); };
+  };
+}
+
+/* ============ RIWAYAT ============ */
+function renderOrders() {
+  const orders = ls.get("rm_orders_" + user, []);
+  $("ordCount").textContent = orders.length ? orders.length + " pesanan" : "";
+  $("ordList").innerHTML = orders.length ? orders.map((o) => `
+    <div class="o-card">
+      <div class="o-top"><div><div class="o-id">#${o.id}</div><div class="o-date">${fmtDate(o.ts)}</div></div><span class="pill ${o.status === "Selesai" ? "done" : ""}">${o.status}</span></div>
+      <div class="o-items">${o.items.map((i) => `<div><span>${esc(i.name)} × ${i.qty}</span><span>${rp(i.price * i.qty)}</span></div>`).join("")}</div>
+      <div class="o-total"><span>Total</span><span>${rp(o.total)}</span></div>
+      <div class="o-act">
+        <a class="btn btn-pri" href="${tgLink(TG[0].handle)}" target="_blank" rel="noopener">Kirim bukti ke Al</a>
+        <a class="btn btn-soft" href="${tgLink(TG[1].handle)}" target="_blank" rel="noopener">Kirim bukti ke Raps</a>
+        ${o.status === "Selesai" ? "" : `<button class="btn btn-line" data-done="${o.id}">Tandai selesai</button>`}
+      </div>
+    </div>`).join("") : `<div class="empty"><div class="ic">${I.receipt}</div><h4>Belum ada pesanan</h4><p>Pesanan yang kamu buat akan muncul di sini.</p><button class="btn btn-pri" id="goShop">Mulai belanja</button></div>`;
+  $("goShop")?.addEventListener("click", () => go("home"));
+}
+$("ordList").addEventListener("click", (e) => {
+  const id = e.target.dataset.done; if (!id) return;
+  const orders = ls.get("rm_orders_" + user, []);
+  const o = orders.find((x) => x.id === id); if (o) o.status = "Selesai";
+  ls.set("rm_orders_" + user, orders); renderOrders(); toast("Pesanan ditandai selesai");
+});
+
+/* ============ AKUN ============ */
+function renderAccount() {
+  const u = { created: Date.parse(auth.currentUser?.metadata?.creationTime) || 0 };
+  const orders = ls.get("rm_orders_" + user, []);
+  const spent = orders.reduce((s, o) => s + o.total, 0);
+  $("accBody").innerHTML = `
+    <div class="profile"><div class="avatar">${esc(user[0])}</div><div><h2>${esc(user)}</h2><p>Bergabung ${u.created ? new Date(u.created).toLocaleDateString("id-ID", { day:"numeric", month:"long", year:"numeric" }) : "-"}</p></div></div>
+    <div class="stats">
+      <div class="stat"><b>${orders.length}</b><span>Pesanan</span></div>
+      <div class="stat"><b>${cartQty()}</b><span>Di keranjang</span></div>
+      <div class="stat"><b>${rp(spent)}</b><span>Total belanja</span></div>
+    </div>
+    <div class="menu">
+      <button data-m="orders">${I.receipt}Lihat riwayat pesanan</button>
+      <button data-m="chat">${I.chat}${isOwner() ? "Inbox customer" : "Chat dengan owner"}</button>
+      <a href="${tgLink(TG[0].handle)}" target="_blank" rel="noopener">${I.chat}Hubungi @${TG[0].handle}</a>
+      <a href="${tgLink(TG[1].handle)}" target="_blank" rel="noopener">${I.chat}Hubungi @${TG[1].handle}</a>
+      <button data-m="clear">${I.trash}Hapus riwayat pesanan</button>
+      <button class="red" data-m="logout">${I.out}Keluar</button>
+    </div>`;
+}
+$("accBody").addEventListener("click", (e) => {
+  const m = e.target.closest("[data-m]")?.dataset.m; if (!m) return;
+  if (m === "orders") go("orders");
+  if (m === "chat") go("chat");
+  if (m === "logout") logout();
+  if (m === "clear") {
+    openSheet(`<div class="sh-head"><h3>Hapus riwayat?</h3></div><div class="sh-body"><p class="d-desc">Semua riwayat pesanan akun ini akan dihapus dari perangkat dan tidak bisa dikembalikan.</p>
+      <div class="d-act"><button class="btn btn-line" id="no">Batal</button><button class="btn btn-danger" id="yes">Ya, hapus</button></div></div>`);
+    $("no").onclick = closeSheet;
+    $("yes").onclick = () => { ls.set("rm_orders_" + user, []); closeSheet(); renderAccount(); toast("Riwayat dihapus"); };
+  }
+});
+
+/* ============ INIT ============ */
+setMode("login");
+</script>
+</body>
+</html>

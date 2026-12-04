@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function owner() { return signed() && request.auth.token.email == 'rapszymarket@rapszymarket.app'; }
+    function uname() { return request.auth.token.email.split('@')[0]; }
+    function okText(n) { return request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= n; }
+
+    match /globalChat/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.username == uname() && okText(300);
+      allow delete: if owner();
+    }
+
+    match /support/{uid} {
+      allow read, write: if signed() && (request.auth.uid == uid || owner());
+      match /messages/{id} {
+        allow read: if signed() && (request.auth.uid == uid || owner());
+        allow create: if signed() && okText(500) && (
+          (request.auth.uid == uid && request.resource.data.from == 'user') ||
+          (owner() && request.resource.data.from == 'owner'));
+      }
+    }
+  }
+}
