@@ -174,7 +174,7 @@ main{max-width:1100px;margin:0 auto;padding:18px 18px calc(110px + var(--safe-b)
 .menu .red,.menu .red svg{color:var(--err)}
 
 /* floating bottom nav */
-.nav{position:fixed;left:50%;bottom:calc(14px + var(--safe-b));transform:translateX(-50%);z-index:80;width:min(calc(100% - 28px),420px);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px -12px rgba(11,31,77,.35)}
+.nav{position:fixed;left:50%;bottom:calc(14px + var(--safe-b));transform:translateX(-50%);z-index:80;width:min(calc(100% - 28px),420px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px -12px rgba(11,31,77,.35)}
 .nav button{border:0;background:transparent;border-radius:16px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font-size:.7rem;font-weight:700;transition:background .2s,color .2s}
 .nav button.on{background:var(--blue);color:#fff}
 
@@ -239,14 +239,46 @@ footer{text-align:center;color:var(--mute);font-size:.78rem;padding:10px 0 0}
   .hero{padding:22px 18px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- v2 ---------- */
+#wall{position:fixed;inset:0;z-index:-1}
+#wall img,#wall video{width:100%;height:100%;object-fit:cover;display:block}
+#wall::after{content:"";position:absolute;inset:0;background:rgba(246,249,254,.5)}
+.brand img{width:36px;height:36px;border-radius:11px;object-fit:cover}
+.welcome{position:relative;border-radius:24px;padding:24px;color:#fff;overflow:hidden;background:linear-gradient(120deg,var(--blue-d),var(--navy)) center/cover}
+.welcome::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,31,77,.3),rgba(11,31,77,.65))}
+.welcome>*{position:relative}
+.welcome h2{margin:0 0 14px;font-size:1.3rem;letter-spacing:-.02em}
+.wu{display:flex;align-items:center;gap:14px}
+.wu img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.75);background:var(--blue)}
+.wu b{display:block;font-size:1.15rem;word-break:break-all}
+.role{display:inline-block;margin-top:4px;padding:3px 11px;border-radius:999px;background:rgba(255,255,255,.22);font-size:.74rem;font-weight:800}
+.wb{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.wb span{background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border-radius:999px;padding:6px 12px;font-size:.76rem;font-weight:700}
+.bc{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);z-index:300;width:min(calc(100% - 24px),520px);background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:16px;box-shadow:var(--sh);padding:14px 48px 14px 16px;transition:transform .35s}
+.bc.show{transform:translate(-50%,0)}
+.bc small{color:var(--blue-d);font-weight:800}
+.bc p{margin:2px 0 0;font-size:.88rem;white-space:pre-wrap;word-break:break-word}
+.bc .x{top:10px;right:10px;width:30px;height:30px}
+.rk{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.rk.cur{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.rk h4{margin:0;display:flex;justify-content:space-between;gap:10px}
+.rk ul{margin:8px 0 12px;padding-left:18px;color:#475569;font-size:.86rem}
+.fl{display:flex;flex-direction:column;gap:10px}
+.fl textarea,.fl select,.fl input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:#fff;outline:none;font:inherit}
+.fl label{font-size:.8rem;font-weight:700;color:#334155;display:block;margin-bottom:4px}
+.fee{font-size:.78rem;color:var(--mute)}
+s.fee{margin-left:4px}
 </style>
 </head>
 <body>
+<div id="wall"></div>
+<div class="bc" id="bc" role="alert"><small id="bcT">Announcement</small><p id="bcP"></p><button class="x" id="bcX" aria-label="Tutup"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
 <!-- AUTH -->
 <section id="auth" class="hidden">
   <div class="auth-card">
-    <div class="brand"><i>R</i>RapszyMarket</div>
+    <div class="brand"><img src="header.png" alt="" onerror="this.outerHTML='<i>R</i>'">Rapszy Market</div>
     <h1 id="authTitle">Masuk ke akunmu</h1>
     <p class="sub" id="authSub">Login untuk mulai belanja dan melihat riwayat pesanan.</p>
     <div class="seg">
@@ -266,7 +298,7 @@ footer{text-align:center;color:var(--mute);font-size:.78rem;padding:10px 0 0}
 <div id="app" class="hidden">
   <header class="topbar">
     <div class="topbar-in">
-      <div class="brand"><i>R</i>RapszyMarket</div>
+      <div class="brand"><img src="header.png" alt="" onerror="this.outerHTML='<i>R</i>'">Rapszy Market</div>
       <button class="cart-btn" id="cartBtn" aria-label="Buka keranjang">
         <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>
         <b id="cartCount">0</b>
@@ -282,16 +314,13 @@ footer{text-align:center;color:var(--mute);font-size:.78rem;padding:10px 0 0}
         <div class="banner-fb" id="bannerFb">RapszyMarket</div>
         <button class="mute" id="muteBtn" aria-label="Suara video"></button>
       </div>
-      <div class="hero">
-        <div>
-          <h2 id="greet">Halo!</h2>
-          <p>TRX all no reff ya cunk. Pilih produk, bayar via QRIS, lalu konfirmasi lewat Telegram.</p>
+      <div class="welcome" style="background-image:url(card_bg.png),linear-gradient(120deg,#1D4ED8,#0B1F4D)">
+        <h2>Welcome to my Market!</h2>
+        <div class="wu">
+          <img src="origin_pfp.png" alt="" onerror="this.style.visibility='hidden'">
+          <div><b id="wName">-</b><span class="role" id="wRole">Member</span></div>
         </div>
-        <div class="perks">
-          <div class="perk"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Aman</div>
-          <div class="perk"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Proses instan</div>
-          <div class="perk"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3M20 14v6h-3"/></svg>Bayar QRIS</div>
-        </div>
+        <div class="wb"><span>Qris On 24/7</span><span>Amanah</span><span>Proses legal</span></div>
       </div>
 
       <button class="gc-btn" id="gcBtn" type="button">
@@ -316,6 +345,15 @@ footer{text-align:center;color:var(--mute);font-size:.78rem;padding:10px 0 0}
     <section class="page" id="pg-orders">
       <div class="sec-title"><h3>Riwayat pesanan</h3><span id="ordCount"></span></div>
       <div id="ordList"></div>
+    </section>
+
+    <!-- RESELLER -->
+    <section class="page" id="pg-reseller"><div id="rsBody"></div></section>
+
+    <!-- ADMIN -->
+    <section class="page" id="pg-admin">
+      <div class="chat-top"><button class="back" data-back="account" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div><h3>Menu Admin</h3><span>Pengaturan global web</span></div></div>
+      <div id="admBody"></div>
     </section>
 
     <!-- AKUN -->
@@ -343,8 +381,9 @@ footer{text-align:center;color:var(--mute);font-size:.78rem;padding:10px 0 0}
 
   <nav class="nav" aria-label="Navigasi utama">
     <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6h-6v6H5a1 1 0 01-1-1z"/></svg>Home</button>
-    <button data-go="orders"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Riwayat</button>
-    <button data-go="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg>Akun</button>
+    <button data-go="reseller"><svg viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 14h6"/></svg>Reseller</button>
+    <button data-go="orders"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>History</button>
+    <button data-go="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg>Account</button>
   </nav>
 </div>
 
@@ -360,14 +399,22 @@ footer{text-align:center;color:var(--mute);font-size:.78rem;padding:10px 0 0}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, doc, setDoc, query as fsq, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, doc, setDoc, getDoc, getDocs, updateDoc, deleteDoc, where, query as fsq, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getStorage, ref as sref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 import { firebaseConfig } from "/firebase-config.js";
 
 /* ============ DATA ============ */
-const TG = [
-  { name: "Almeer (Al)", handle: "almeerstore" },
-  { name: "Rapszy Store (Raps)", handle: "CoinDesk_Support8025" }
-];
+const TG = [{ name: "Rapszy", handle: "rapszyofcstore" }];
+const RANKS = {
+  member: { n: "Member", price: 0, disc: 0, perks: ["Akses semua produk", "Gratis"] },
+  vip: { n: "VIP", price: 6000, disc: 0.02, perks: ["Harga barang lebih murah 2%"] },
+  reseller: { n: "Reseller", price: 12000, disc: 0.05, perks: ["Harga barang lebih murah 5%", "Upload produk sendiri", "Arahkan ke QRIS sendiri", "Layani pembeli sendiri"] }
+};
+/* setoran ke admin per barang terjual: [batas harga, setoran] */
+const FEES = [[25000, 3000], [20000, 2000], [10000, 1000], [5000, 1000]];
+const feeOf = (p) => { for (const [t, f] of FEES) if (p > t) return f; return 0; };
+let rank = "member", staff = false, rprods = [], ords = [], cur = "home", unUser, unOrd, unRp, ordKey = null;
+const rankProds = ["vip", "reseller"].map((k) => ({ id: "rank_" + k, name: "Rank " + RANKS[k].n, price: RANKS[k].price, seller: "-", rank: k }));
 /* preview: true = tampilkan 2 preview aplikasi (9:16) di detail, false = sembunyikan.
    previews = nama file gambar preview. */
 const products = [
@@ -377,12 +424,12 @@ const products = [
   { id:2, name:"VPS 16c2", price:10000, category:"VPS", img:"vps.png", preview:false, previews:["vps1.png","vps2.png"], stock:true, g:"linear-gradient(135deg,#38BDF8,#1D4ED8)",
     desc:"VPS dengan spesifikasi RAM 16GB, 2 Core CPU, dan storage 50GB. Cocok untuk hosting, bot, panel, atau server game. Deploy instan setelah pembayaran dikonfirmasi.",
     details:[["RAM","16 GB"],["CPU","2 Core"],["Storage","50 GB"],["Sistem","Linux / Windows"]] },
-  { id:3, name:"Title Cpanel Al X Rapszy Store", price:10000, category:"Cpanel", img:"cpanel.png", preview:false, previews:["cpanel1.png","cpanel2.png"], stock:true, g:"linear-gradient(135deg,#6366F1,#1E40AF)",
+  { id:3, name:"Title Cpanel Rapszy Store", price:10000, category:"Cpanel", img:"cpanel.png", preview:false, previews:["cpanel1.png","cpanel2.png"], stock:true, g:"linear-gradient(135deg,#6366F1,#1E40AF)",
     desc:"Title Cpanel bisa create panel sepuasnya.",
-    details:[["Tipe","Title Cpanel"],["Server","Al X Rapszy"],["Custom","Ya"],["Proses","Instan"]] },
+    details:[["Tipe","Title Cpanel"],["Server","Rapszy"],["Custom","Ya"],["Proses","Instan"]] },
   { id:4, name:"PT Function X-Spider", price:12000, category:"Function", img:"ptfunc.png", preview:false, previews:["ptfunc1.png","ptfunc2.png"], stock:true, g:"linear-gradient(135deg,#0EA5E9,#0F3D91)",
     desc:"PT Function yang kece cuyy, sering up func bug baru.",
-    details:[["Tipe","PT Function"],["Server","Al X Rapszy"],["Status","Ready"],["Proses","Instan"]] },
+    details:[["Tipe","PT Function"],["Server","Rapszy"],["Status","Ready"],["Proses","Instan"]] },
   { id:5, name:"MTL-X Project Full Up", price:15000, category:"Project", img:"mtlx.png", preview:false, previews:["mtlx1.png","mtlx2.png"], stock:false, g:"linear-gradient(135deg,#60A5FA,#1E3A8A)",
     desc:"MTL-X Project APK Bug X Rat.",
     details:[["Tipe","Full Up"],["Project","MTL-X"],["Status","Habis"],["Restock","Tanya Telegram"]] },
@@ -395,7 +442,8 @@ const products = [
 const $ = (id) => document.getElementById(id);
 const rp = (n) => "Rp" + n.toLocaleString("id-ID");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const pid = (id) => products.find((p) => p.id === id);
+const pid = (id) => products.concat(rprods, rankProds).find((p) => String(p.id) === String(id));
+const priceOf = (p) => (p.seller ? p.price : Math.round(p.price * (1 - RANKS[rank].disc)));
 const ls = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
@@ -423,10 +471,11 @@ $("sheetX").onclick = closeSheet;
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
 
 /* ============ FIREBASE + AUTH ============ */
-const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app), st = getStorage(app);
 const MAIL = "@rapszymarket.app", OWNER = "rapszymarket";
 let user = null, uid = null, mode = "login", authReady = false, next = null;
 const isOwner = () => user === OWNER;
+const isStaff = () => isOwner() || staff;
 
 function setMode(m) {
   mode = m;
@@ -470,15 +519,14 @@ onAuthStateChanged(auth, (u) => {
   if (u) {
     user = u.email.split("@")[0]; uid = u.uid;
     cart = ls.get("rm_cart_" + user, []);
-    $("greet").textContent = "Halo, " + user + "!";
-    renderGrid(); renderCart();
-  } else { user = null; uid = null; cart = []; stopChats(); }
+    renderWelcome(); renderGrid(); renderCart(); watchUser();
+  } else { user = null; uid = null; cart = []; rank = "member"; staff = false; ords = []; rprods = []; ordKey = null; unUser?.(); unOrd?.(); unRp?.(); stopChats(); }
   go(pageFromPath(), false);
 });
 
 /* ============ ROUTING ============ */
-const ROUTES = { home:"/home", orders:"/riwayat", account:"/akun", globalchat:"/globalchat", chat:"/chat", login:"/login" };
-const TITLES = { home:"Home", orders:"Riwayat pesanan", account:"Akun", globalchat:"Global chat", chat:"Chat owner", login:"Masuk" };
+const ROUTES = { home:"/home", orders:"/riwayat", reseller:"/reseller", admin:"/admin", account:"/akun", globalchat:"/globalchat", chat:"/chat", login:"/login" };
+const TITLES = { home:"Home", orders:"History", reseller:"Reseller", admin:"Admin", account:"Account", globalchat:"Global chat", chat:"Chat owner", login:"Masuk" };
 function pageFromPath() {
   const p = location.pathname.replace(/\/+$/, "") || "/home";
   if (p === "/register") return "register";
@@ -489,9 +537,10 @@ function go(p, push = true) {
   if (p === "register") { setMode("register"); p = "login"; }
   if (!user) { if (p !== "login") next = p; p = "login"; }
   else if (p === "login") { p = next || "home"; next = null; }
+  if (p === "admin" && !isOwner()) p = "home";
   const onReg = p === "login" && location.pathname === "/register";
   if (location.pathname !== ROUTES[p] && !onReg) history[push ? "pushState" : "replaceState"](null, "", ROUTES[p]);
-  document.title = TITLES[p] + " · RapszyMarket";
+  document.title = TITLES[p] + " · RapszyMarket"; cur = p;
   closeSheet(); stopChats();
   const isLogin = p === "login";
   $("auth").classList.toggle("hidden", !isLogin);
@@ -501,6 +550,8 @@ function go(p, push = true) {
   document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("on", b.dataset.go === p));
   if (p === "orders") renderOrders();
   if (p === "account") renderAccount();
+  if (p === "reseller") renderReseller();
+  if (p === "admin") renderAdmin();
   if (p === "globalchat") startGlobal();
   if (p === "chat") startSupport();
   window.scrollTo({ top: 0 });
@@ -596,7 +647,7 @@ bv.play?.().catch(() => {});
 
 /* ============ HOME ============ */
 let cat = "Semua", query = "";
-const cats = ["Semua", ...new Set(products.map((p) => p.category))];
+const cats = ["Semua", ...new Set(products.map((p) => p.category)), "Reseller"];
 $("chips").innerHTML = cats.map((c) => `<button class="chip${c === "Semua" ? " on" : ""}" data-c="${c}">${c}</button>`).join("");
 $("chips").onclick = (e) => {
   const b = e.target.closest(".chip"); if (!b) return;
@@ -607,7 +658,7 @@ $("chips").onclick = (e) => {
 $("q").oninput = (e) => { query = e.target.value.trim().toLowerCase(); renderGrid(); };
 
 function renderGrid() {
-  const list = products.filter((p) => (cat === "Semua" || p.category === cat) && p.name.toLowerCase().includes(query));
+  const list = products.concat(rprods).filter((p) => (cat === "Semua" || p.category === cat) && p.name.toLowerCase().includes(query));
   $("prodCount").textContent = list.length + " produk";
   $("grid").innerHTML = list.length ? list.map((p) => `
     <article class="card" data-id="${p.id}">
@@ -619,9 +670,9 @@ function renderGrid() {
       </div>
       <div class="cb">
         <h4>${esc(p.name)}</h4>
-        <div class="price">${rp(p.price)}</div>
+        <div class="price">${rp(priceOf(p))}${priceOf(p) < p.price ? `<s class="fee">${rp(p.price)}</s>` : ""}</div>
         <div class="ca">
-          <button class="btn btn-soft btn-icon" data-act="add" aria-label="Tambah ke keranjang" ${p.stock ? "" : "disabled"}>${I.cart}</button>
+          <button class="btn btn-soft btn-icon" data-act="add" aria-label="Tambah ke keranjang" ${p.stock && !p.seller ? "" : "disabled"}>${I.cart}</button>
           <button class="btn btn-pri" data-act="buy" ${p.stock ? "" : "disabled"}>${p.stock ? "Beli" : "Habis"}</button>
         </div>
       </div>
@@ -629,7 +680,7 @@ function renderGrid() {
 }
 $("grid").addEventListener("click", (e) => {
   const c = e.target.closest(".card"); if (!c) return;
-  const id = Number(c.dataset.id), act = e.target.closest("[data-act]")?.dataset.act;
+  const id = c.dataset.id, act = e.target.closest("[data-act]")?.dataset.act;
   if (act === "add") addToCart(id);
   else if (act === "buy") openQRIS([{ id, qty: 1 }]);
   else openDetail(id);
@@ -642,12 +693,12 @@ function openDetail(id) {
     <div class="sh-body">
       <div><span class="pill done" style="background:var(--ice);color:var(--blue-d)">${p.category}</span> ${p.stock ? "" : '<span class="pill">Stok habis</span>'}</div>
       <h3 style="margin:0;font-size:1.3rem;letter-spacing:-.01em">${esc(p.name)}</h3>
-      <div class="d-price">${rp(p.price)}</div>
+      <div class="d-price">${rp(priceOf(p))}${priceOf(p) < p.price ? `<s class="fee">${rp(p.price)}</s>` : ""}</div>
       <p class="d-desc">${esc(p.desc)}</p>
       ${p.preview ? `<div class="pv-title">Preview aplikasi</div><div class="pv">${p.previews.map((f, n) => `<figure><span>Preview ${n + 1}<br>belum tersedia</span>${/\.(mp4|webm)$/i.test(f) ? `<video src="${f}" controls muted loop playsinline preload="metadata" onerror="this.remove()"></video>` : `<img src="${f}" alt="Preview ${n + 1} ${esc(p.name)}" loading="lazy" onerror="this.remove()">`}</figure>`).join("")}</div>` : ""}
       <div class="specs">${p.details.map(([k, v]) => `<div class="spec"><span>${k}</span><b>${v}</b></div>`).join("")}</div>
       <div class="d-act">
-        <button class="btn btn-soft" id="dAdd" ${p.stock ? "" : "disabled"}>Tambah keranjang</button>
+        <button class="btn btn-soft" id="dAdd" ${p.stock && !p.seller ? "" : "disabled"}>Tambah keranjang</button>
         <button class="btn btn-pri" id="dBuy" ${p.stock ? "" : "disabled"}>${p.stock ? "Beli sekarang" : "Stok habis"}</button>
       </div>
     </div>`);
@@ -659,9 +710,9 @@ function openDetail(id) {
 let cart = [];
 const saveCart = () => user && ls.set("rm_cart_" + user, cart);
 const cartQty = () => cart.reduce((s, i) => s + i.qty, 0);
-const sumOf = (items) => items.reduce((s, i) => s + pid(i.id).price * i.qty, 0);
+const sumOf = (items) => items.reduce((s, i) => s + priceOf(pid(i.id)) * i.qty, 0);
 function addToCart(id) {
-  const it = cart.find((i) => i.id === id);
+  const it = cart.find((i) => String(i.id) === String(id));
   it ? it.qty++ : cart.push({ id, qty: 1 });
   saveCart(); renderCart(); toast("Ditambahkan ke keranjang");
 }
@@ -674,10 +725,10 @@ function openCart() {
     return;
   }
   openSheet(`<div class="sh-head"><h3>Keranjang</h3></div><div class="sh-body">
-    ${cart.map((i) => { const p = pid(i.id); return `
+    ${cart.filter((i) => pid(i.id)).map((i) => { const p = pid(i.id); return `
       <div class="c-row">
         <div class="c-th" style="--g:${p.g}">${esc(p.name[0])}</div>
-        <div class="c-info"><b>${esc(p.name)}</b><span>${rp(p.price * i.qty)}</span></div>
+        <div class="c-info"><b>${esc(p.name)}</b><span>${rp(priceOf(p) * i.qty)}</span></div>
         <div class="qty"><button data-dec="${p.id}" aria-label="Kurangi">−</button><span>${i.qty}</span><button data-inc="${p.id}" aria-label="Tambah">+</button></div>
       </div>`; }).join("")}
     <div class="total"><span>Total</span><b>${rp(sumOf(cart))}</b></div>
@@ -688,9 +739,9 @@ function openCart() {
 $("sheetBody").addEventListener("click", (e) => {
   const inc = e.target.dataset.inc, dec = e.target.dataset.dec;
   if (!inc && !dec) return;
-  const id = Number(inc || dec), it = cart.find((i) => i.id === id); if (!it) return;
+  const id = inc || dec, it = cart.find((i) => String(i.id) === id); if (!it) return;
   it.qty += inc ? 1 : -1;
-  if (it.qty <= 0) cart = cart.filter((i) => i.id !== id);
+  if (it.qty <= 0) cart = cart.filter((i) => String(i.id) !== id);
   saveCart(); renderCart(); openCart();
 });
 
@@ -702,20 +753,22 @@ function openQRIS(items, fromCart) {
   const total = sumOf(items);
   openSheet(`<div class="sh-head"><h3>Bayar dengan QRIS</h3></div><div class="sh-body">
     <div class="qr-wrap">
-      <img src="qris.png" alt="QRIS RapszyMarket" id="qrImg">
+      <img src="${items.length === 1 && pid(items[0].id).qris ? pid(items[0].id).qris : "qris.png"}" alt="QRIS" id="qrImg">
       <div class="qr-fb" id="qrFb">File qris.png tidak ditemukan.<br>Letakkan di folder yang sama dengan halaman ini.</div>
     </div>
-    <div class="rows">${items.map((i) => `<div><span>${esc(pid(i.id).name)} × ${i.qty}</span><b>${rp(pid(i.id).price * i.qty)}</b></div>`).join("")}</div>
+    <div class="rows">${items.map((i) => `<div><span>${esc(pid(i.id).name)} × ${i.qty}</span><b>${rp(priceOf(pid(i.id)) * i.qty)}</b></div>`).join("")}</div>
     <div class="total"><span>Total bayar</span><b>${rp(total)}</b></div>
     <div class="warn"><b>Wajib chat Telegram.</b> Setelah scan dan bayar, kirim bukti pembayaran ke ${TG.map((t) => `<a href="${tgLink(t.handle)}" target="_blank" rel="noopener">@${t.handle}</a>`).join(" atau ")}.</div>
     <button class="btn btn-pri btn-block" id="paid">Saya sudah bayar</button>
   </div>`);
   $("qrImg").onerror = function () { this.style.display = "none"; $("qrFb").style.display = "block"; };
-  $("paid").onclick = () => {
-    const id = "RM" + Date.now().toString(36).toUpperCase().slice(-6);
-    const orders = ls.get("rm_orders_" + user, []);
-    orders.unshift({ id, ts: Date.now(), total, status: "Menunggu konfirmasi", items: items.map((i) => ({ name: pid(i.id).name, price: pid(i.id).price, qty: i.qty })) });
-    ls.set("rm_orders_" + user, orders);
+  $("paid").onclick = async () => {
+    const id = "RM" + Date.now().toString(36).toUpperCase().slice(-6), p0 = pid(items[0].id);
+    const data = { uid, username: user, code: id, ts: Date.now(), total, status: "Menunggu konfirmasi", items: items.map((i) => { const p = pid(i.id); return { name: p.name, price: priceOf(p), qty: i.qty }; }) };
+    if (p0.rank) data.rank = p0.rank;
+    if (p0.sellerUid) { data.sellerUid = p0.sellerUid; data.sellerName = p0.seller; }
+    $("paid").disabled = true;
+    try { await addDoc(collection(db, "orders"), data); } catch { toast("Gagal mencatat pesanan, coba lagi"); $("paid").disabled = false; return; }
     if (fromCart) { cart = []; saveCart(); renderCart(); }
     $("sheetBody").innerHTML = `<div class="sh-body" style="padding-top:28px"><div class="ok"><div class="ic">${I.check}</div><h3>Pesanan tercatat</h3><p>Nomor pesanan <b>${id}</b>. Kirim bukti bayar ke Telegram agar pesananmu diproses.</p></div>
       <div class="contacts">${contactsHTML()}</div>
@@ -726,35 +779,37 @@ function openQRIS(items, fromCart) {
 
 /* ============ RIWAYAT ============ */
 function renderOrders() {
-  const orders = ls.get("rm_orders_" + user, []);
+  const orders = ords;
   $("ordCount").textContent = orders.length ? orders.length + " pesanan" : "";
   $("ordList").innerHTML = orders.length ? orders.map((o) => `
     <div class="o-card">
-      <div class="o-top"><div><div class="o-id">#${o.id}</div><div class="o-date">${fmtDate(o.ts)}</div></div><span class="pill ${o.status === "Selesai" ? "done" : ""}">${o.status}</span></div>
+      <div class="o-top"><div><div class="o-id">#${esc(o.code || "")}</div><div class="o-date">${fmtDate(o.ts)}${isStaff() ? " · " + esc(o.username) : ""}</div></div><span class="pill ${o.status === "Selesai" ? "done" : ""}">${esc(o.status)}</span></div>
       <div class="o-items">${o.items.map((i) => `<div><span>${esc(i.name)} × ${i.qty}</span><span>${rp(i.price * i.qty)}</span></div>`).join("")}</div>
       <div class="o-total"><span>Total</span><span>${rp(o.total)}</span></div>
       <div class="o-act">
-        <a class="btn btn-pri" href="${tgLink(TG[0].handle)}" target="_blank" rel="noopener">Kirim bukti ke Al</a>
-        <a class="btn btn-soft" href="${tgLink(TG[1].handle)}" target="_blank" rel="noopener">Kirim bukti ke Raps</a>
-        ${o.status === "Selesai" ? "" : `<button class="btn btn-line" data-done="${o.id}">Tandai selesai</button>`}
+        ${o.status === "Selesai" ? "" : `<a class="btn btn-pri" href="${tgLink(TG[0].handle)}" target="_blank" rel="noopener">Kirim bukti ke Rapszy</a>`}
+        ${o.status === "Selesai" || !isStaff() ? "" : `<button class="btn btn-line" data-done="${esc(o._id)}">Tandai selesai</button>`}
       </div>
     </div>`).join("") : `<div class="empty"><div class="ic">${I.receipt}</div><h4>Belum ada pesanan</h4><p>Pesanan yang kamu buat akan muncul di sini.</p><button class="btn btn-pri" id="goShop">Mulai belanja</button></div>`;
   $("goShop")?.addEventListener("click", () => go("home"));
 }
-$("ordList").addEventListener("click", (e) => {
-  const id = e.target.dataset.done; if (!id) return;
-  const orders = ls.get("rm_orders_" + user, []);
-  const o = orders.find((x) => x.id === id); if (o) o.status = "Selesai";
-  ls.set("rm_orders_" + user, orders); renderOrders(); toast("Pesanan ditandai selesai");
+$("ordList").addEventListener("click", async (e) => {
+  const id = e.target.dataset.done; if (!id || !isStaff()) return;
+  const o = ords.find((x) => x._id === id); if (!o) return;
+  try {
+    if (o.rank) await setDoc(doc(db, "users", o.uid), { rank: o.rank }, { merge: true });
+    await updateDoc(doc(db, "orders", id), { status: "Selesai", doneBy: user });
+    toast("Pesanan ditandai selesai");
+  } catch { toast("Gagal, coba lagi"); }
 });
 
 /* ============ AKUN ============ */
 function renderAccount() {
   const u = { created: Date.parse(auth.currentUser?.metadata?.creationTime) || 0 };
-  const orders = ls.get("rm_orders_" + user, []);
+  const orders = ords.filter((o) => o.uid === uid);
   const spent = orders.reduce((s, o) => s + o.total, 0);
   $("accBody").innerHTML = `
-    <div class="profile"><div class="avatar">${esc(user[0])}</div><div><h2>${esc(user)}</h2><p>Bergabung ${u.created ? new Date(u.created).toLocaleDateString("id-ID", { day:"numeric", month:"long", year:"numeric" }) : "-"}</p></div></div>
+    <div class="profile"><div class="avatar">${esc(user[0])}</div><div><h2>${esc(user)}</h2><p><span class="role" style="background:rgba(255,255,255,.22)">${roleName()}</span> · Bergabung ${u.created ? new Date(u.created).toLocaleDateString("id-ID", { day:"numeric", month:"long", year:"numeric" }) : "-"}</p></div></div>
     <div class="stats">
       <div class="stat"><b>${orders.length}</b><span>Pesanan</span></div>
       <div class="stat"><b>${cartQty()}</b><span>Di keranjang</span></div>
@@ -763,9 +818,8 @@ function renderAccount() {
     <div class="menu">
       <button data-m="orders">${I.receipt}Lihat riwayat pesanan</button>
       <button data-m="chat">${I.chat}${isOwner() ? "Inbox customer" : "Chat dengan owner"}</button>
+      ${isOwner() ? `<button data-m="admin">${I.out}Menu Admin</button>` : ""}
       <a href="${tgLink(TG[0].handle)}" target="_blank" rel="noopener">${I.chat}Hubungi @${TG[0].handle}</a>
-      <a href="${tgLink(TG[1].handle)}" target="_blank" rel="noopener">${I.chat}Hubungi @${TG[1].handle}</a>
-      <button data-m="clear">${I.trash}Hapus riwayat pesanan</button>
       <button class="red" data-m="logout">${I.out}Keluar</button>
     </div>`;
 }
@@ -773,14 +827,137 @@ $("accBody").addEventListener("click", (e) => {
   const m = e.target.closest("[data-m]")?.dataset.m; if (!m) return;
   if (m === "orders") go("orders");
   if (m === "chat") go("chat");
+  if (m === "admin") go("admin");
   if (m === "logout") logout();
-  if (m === "clear") {
-    openSheet(`<div class="sh-head"><h3>Hapus riwayat?</h3></div><div class="sh-body"><p class="d-desc">Semua riwayat pesanan akun ini akan dihapus dari perangkat dan tidak bisa dikembalikan.</p>
-      <div class="d-act"><button class="btn btn-line" id="no">Batal</button><button class="btn btn-danger" id="yes">Ya, hapus</button></div></div>`);
-    $("no").onclick = closeSheet;
-    $("yes").onclick = () => { ls.set("rm_orders_" + user, []); closeSheet(); renderAccount(); toast("Riwayat dihapus"); };
-  }
 });
+
+/* ============ ROLE / USER ============ */
+const roleName = () => (isOwner() ? "Owner" : staff ? "Customer Service" : RANKS[rank].n);
+function renderWelcome() { if (!user) return; $("wName").textContent = user; $("wRole").textContent = roleName(); }
+function watchOrders() {
+  unOrd?.();
+  const q = isStaff() ? fsq(collection(db, "orders"), orderBy("ts", "desc"), limit(100)) : fsq(collection(db, "orders"), where("uid", "==", uid));
+  unOrd = onSnapshot(q, (sn) => {
+    ords = sn.docs.map((d) => ({ _id: d.id, ...d.data() })).sort((a, b) => b.ts - a.ts);
+    renderOrders(); if (cur === "account") renderAccount();
+  }, () => {});
+}
+function watchUser() {
+  unUser?.(); unRp?.();
+  const r = doc(db, "users", uid);
+  getDoc(r).then((x) => { if (!x.exists()) return setDoc(r, { username: user, rank: "member", created: Date.now() }); }).catch(() => {});
+  unUser = onSnapshot(r, (x) => {
+    const d = x.data() || {};
+    rank = RANKS[d.rank] ? d.rank : "member"; staff = !!d.staff;
+    if (String(isStaff()) !== ordKey) { ordKey = String(isStaff()); watchOrders(); }
+    renderWelcome(); renderGrid();
+    if (cur === "reseller") renderReseller();
+    if (cur === "account") renderAccount();
+  }, () => {});
+  unRp = onSnapshot(collection(db, "resellerProducts"), (sn) => {
+    rprods = sn.docs.map((d) => { const x = d.data(); return { id: "r_" + d.id, _id: d.id, name: x.name, price: Number(x.price) || 0, category: "Reseller", img: esc(x.img || ""), stock: x.stock !== false,
+      g: "linear-gradient(135deg,#8B5CF6,#1D4ED8)", desc: x.desc || "", details: [["Penjual", esc(x.ownerName || "")], ["Tipe", "Produk reseller"]], seller: x.ownerName || "reseller", sellerUid: x.ownerUid, ownerUid: x.ownerUid, qris: esc(x.qris || ""), preview: false }; });
+    renderGrid(); if (cur === "reseller") renderReseller();
+  }, () => {});
+}
+
+/* ============ WALLPAPER + BROADCAST (global) ============ */
+onSnapshot(doc(db, "config", "site"), (x) => {
+  const d = x.data(), w = $("wall");
+  w.innerHTML = d?.url ? (d.type === "video" ? `<video src="${esc(d.url)}" autoplay muted loop playsinline></video>` : `<img src="${esc(d.url)}" alt="">`) : "";
+}, () => {});
+onSnapshot(doc(db, "config", "broadcast"), (x) => {
+  const d = x.data(), b = $("bc");
+  if (!d || !d.active || !d.text || ls.get("rm_bc", "") === d.id) { b.classList.remove("show"); return; }
+  $("bcT").textContent = d.title || "Announcement"; $("bcP").textContent = d.text; b.dataset.id = d.id; b.classList.add("show");
+}, () => {});
+$("bcX").onclick = () => { $("bc").classList.remove("show"); ls.set("rm_bc", $("bc").dataset.id || ""); };
+
+/* ============ RESELLER ============ */
+const upl = async (path, f) => { const r = sref(st, path); await uploadBytes(r, f); return getDownloadURL(r); };
+const safeName = (n) => n.replace(/[^\w.]/g, "_").slice(-40);
+function renderReseller() {
+  if (!user) return;
+  const card = (k) => { const r = RANKS[k]; return `<div class="rk${rank === k ? " cur" : ""}"><h4><span>${r.n}</span><span>${r.price ? rp(r.price) : "Gratis"}</span></h4><ul>${r.perks.map((x) => `<li>${x}</li>`).join("")}</ul>${rank === k ? '<span class="pill done">Rank kamu</span>' : k === "member" ? "" : `<button class="btn btn-pri btn-block" data-buy="${k}">Beli rank ${r.n}</button>`}</div>`; };
+  let h = `<div class="sec-title"><h3>Rank & Reseller</h3></div>` + ["member", "vip", "reseller"].map(card).join("");
+  h += `<div class="rk"><h4>Setoran ke admin</h4><ul>${FEES.slice().reverse().map(([t, f]) => `<li>Barang di atas ${rp(t)}: setor ${rp(f)}</li>`).join("")}</ul><div class="fee">Setoran per barang terjual, kirim ke admin lewat Telegram @${TG[0].handle}.</div></div>`;
+  if (rank === "reseller") {
+    const mine = rprods.filter((p) => p.ownerUid === uid);
+    h += `<div class="rk fl"><h4>Upload produk</h4>
+      <div><label>Nama produk</label><input id="rpName" maxlength="60"></div>
+      <div><label>Harga (Rp)</label><input id="rpPrice" type="number" inputmode="numeric" min="1000"><div class="fee" id="rpFee"></div></div>
+      <div><label>Deskripsi</label><textarea id="rpDesc" rows="3" maxlength="300"></textarea></div>
+      <div><label>QRIS kamu (gambar)</label><input id="rpQris" type="file" accept="image/*"></div>
+      <div><label>Foto produk (opsional)</label><input id="rpImg" type="file" accept="image/*"></div>
+      <button class="btn btn-pri" id="rpSave">Upload produk</button></div>
+      <div class="sec-title"><h3>Produk kamu</h3><span>${mine.length} produk</span></div>
+      ${mine.map((p) => `<div class="c-row" style="margin-bottom:8px"><div class="c-th" style="--g:${p.g}">${esc(p.name[0])}</div><div class="c-info"><b>${esc(p.name)}</b><span>${rp(p.price)} · setor ${rp(feeOf(p.price))}</span></div><button class="btn btn-danger" style="padding:8px 12px" data-rdel="${esc(p._id)}">Hapus</button></div>`).join("") || '<div class="none">Belum ada produk.</div>'}`;
+  }
+  const keep = { n: $("rpName")?.value, p: $("rpPrice")?.value, d: $("rpDesc")?.value };
+  $("rsBody").innerHTML = h;
+  if ($("rpName")) { $("rpName").value = keep.n || ""; $("rpPrice").value = keep.p || ""; $("rpDesc").value = keep.d || ""; }
+  const fe = () => { const v = Number($("rpPrice")?.value) || 0; if ($("rpFee")) $("rpFee").textContent = v ? "Setoran ke admin: " + rp(feeOf(v)) : ""; };
+  if ($("rpPrice")) { $("rpPrice").oninput = fe; fe(); }
+  if ($("rpSave")) $("rpSave").onclick = async () => {
+    const name = $("rpName").value.trim(), price = Number($("rpPrice").value), qf = $("rpQris").files[0], imf = $("rpImg").files[0];
+    if (!name || !(price >= 1000)) return toast("Isi nama dan harga (min Rp1.000)");
+    if (!qf) return toast("Upload gambar QRIS dulu");
+    if (qf.size > 5e6 || (imf && imf.size > 5e6)) return toast("Maksimal 5MB per gambar");
+    $("rpSave").disabled = true;
+    try {
+      const t = Date.now(), qris = await upl(`reseller/${uid}/q${t}_${safeName(qf.name)}`, qf);
+      const img = imf ? await upl(`reseller/${uid}/p${t}_${safeName(imf.name)}`, imf) : "";
+      await addDoc(collection(db, "resellerProducts"), { ownerUid: uid, ownerName: user, name, price, desc: $("rpDesc").value.trim().slice(0, 300), qris, img, stock: true, ts: t });
+      $("rpName").value = $("rpPrice").value = $("rpDesc").value = ""; toast("Produk diupload");
+    } catch { toast("Upload gagal, cek aturan Firebase"); }
+    $("rpSave") && ($("rpSave").disabled = false);
+  };
+}
+$("rsBody").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-buy]")?.dataset.buy, d = e.target.dataset.rdel;
+  if (b) openQRIS([{ id: "rank_" + b, qty: 1 }]);
+  if (d) { try { await deleteDoc(doc(db, "resellerProducts", d)); toast("Produk dihapus"); } catch { toast("Gagal menghapus"); } }
+});
+
+/* ============ ADMIN ============ */
+function renderAdmin() {
+  if (!isOwner()) return;
+  $("admBody").innerHTML = `
+    <div class="rk fl"><h4>Wallpaper web</h4><input id="wpFile" type="file" accept="image/*,video/*"><div class="fee">Gambar atau video, maks 30MB. Berlaku untuk semua pengguna.</div>
+      <button class="btn btn-pri" id="wpSave">Upload & pasang</button><button class="btn btn-line" id="wpReset">Kembalikan default</button></div>
+    <div class="rk fl"><h4>Broadcast</h4><input id="bcTitle" maxlength="60" placeholder="Judul (opsional)"><textarea id="bcText" rows="3" maxlength="400" placeholder="Isi pengumuman"></textarea>
+      <button class="btn btn-pri" id="bcSend">Kirim broadcast</button><button class="btn btn-line" id="bcOff">Matikan broadcast</button></div>
+    <div class="rk fl"><h4>Atur pengguna</h4><input id="uName" placeholder="Username" autocapitalize="none">
+      <select id="uRank"><option value="member">Member</option><option value="vip">VIP</option><option value="reseller">Reseller</option></select>
+      <select id="uStaff"><option value="0">Bukan CS</option><option value="1">Customer Service</option></select>
+      <button class="btn btn-pri" id="uSave">Simpan</button></div>`;
+  $("wpSave").onclick = async () => {
+    const f = $("wpFile").files[0]; if (!f) return toast("Pilih gambar atau video dulu");
+    if (!/^(image|video)\//.test(f.type)) return toast("File harus gambar atau video");
+    if (f.size > 30e6) return toast("Maksimal 30MB");
+    $("wpSave").disabled = true;
+    try {
+      const url = await upl("wallpaper/" + Date.now() + "_" + safeName(f.name), f);
+      await setDoc(doc(db, "config", "site"), { url, type: f.type.startsWith("video") ? "video" : "image", ts: Date.now() });
+      toast("Wallpaper dipasang");
+    } catch { toast("Upload gagal, cek Firebase Storage"); }
+    $("wpSave").disabled = false;
+  };
+  $("wpReset").onclick = () => setDoc(doc(db, "config", "site"), { url: "", ts: Date.now() }).then(() => toast("Wallpaper direset")).catch(() => toast("Gagal"));
+  $("bcSend").onclick = () => {
+    const text = $("bcText").value.trim(); if (!text) return toast("Isi pengumuman dulu");
+    setDoc(doc(db, "config", "broadcast"), { id: String(Date.now()), title: $("bcTitle").value.trim(), text, active: true }).then(() => toast("Broadcast terkirim")).catch(() => toast("Gagal"));
+  };
+  $("bcOff").onclick = () => setDoc(doc(db, "config", "broadcast"), { active: false }, { merge: true }).then(() => toast("Broadcast dimatikan")).catch(() => toast("Gagal"));
+  $("uSave").onclick = async () => {
+    const n = $("uName").value.trim().toLowerCase(); if (!n) return toast("Isi username");
+    try {
+      const r = await getDocs(fsq(collection(db, "users"), where("username", "==", n)));
+      if (r.empty) return toast("Username tidak ditemukan");
+      await updateDoc(r.docs[0].ref, { rank: $("uRank").value, staff: $("uStaff").value === "1" }); toast("Pengguna diperbarui");
+    } catch { toast("Gagal menyimpan"); }
+  };
+}
 
 /* ============ INIT ============ */
 setMode("login");
