@@ -5,6 +5,8 @@ service cloud.firestore {
     function owner() { return signed() && request.auth.token.email == 'rapszymarket@rapszymarket.app'; }
     function uname() { return request.auth.token.email.split('@')[0]; }
     function okText(n) { return request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= n; }
+    function udoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function staff() { return owner() || (signed() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && udoc().get('staff', false) == true); }
 
     match /globalChat/{id} {
       allow read: if signed();
@@ -21,6 +23,35 @@ service cloud.firestore {
           (request.auth.uid == uid && request.resource.data.from == 'user') ||
           (owner() && request.resource.data.from == 'owner'));
       }
+    }
+
+    // data user: rank & status CS
+    match /users/{u} {
+      allow read: if signed();
+      allow create: if signed() && request.auth.uid == u && request.resource.data.rank == 'member'
+                    && !('staff' in request.resource.data) && request.resource.data.username == uname();
+      allow update: if owner() || (staff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rank']));
+    }
+
+    // pesanan: customer lihat punya sendiri, admin/CS lihat semua dan satu-satunya yang boleh tandai selesai
+    match /orders/{id} {
+      allow read: if signed() && (resource.data.uid == request.auth.uid || staff());
+      allow create: if signed() && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'Menunggu konfirmasi';
+      allow update: if staff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneBy']);
+    }
+
+    // wallpaper & broadcast global
+    match /config/{d} {
+      allow read: if true;
+      allow write: if owner();
+    }
+
+    // produk reseller
+    match /resellerProducts/{id} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.ownerUid == request.auth.uid && udoc().get('rank', '') == 'reseller';
+      allow update, delete: if signed() && (resource.data.ownerUid == request.auth.uid || owner());
     }
   }
 }
